@@ -3,7 +3,7 @@ import pytest
 from app.controllers.evento_controller import EventoController
 from app.controllers.inscricao_controller import InscricaoController
 from app.controllers.participante_controller import ParticipanteController
-from app.data.repositorio import RepositorioJson
+from app.data.repositorio_json import RepositorioJson
 from app.models.excecoes import ConflitoError, DadoInvalidoError, NaoEncontradoError
 
 
