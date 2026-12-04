@@ -3,7 +3,7 @@ import pytest
 from app.controllers.evento_controller import EventoController
 from app.controllers.inscricao_controller import InscricaoController
 from app.controllers.participante_controller import ParticipanteController
-from app.data.repositorio import RepositorioJson
+from app.data.repositorio_json import RepositorioJson
 from app.models.excecoes import ConflitoError, DadoInvalidoError, NaoEncontradoError
 
 
@@ -154,3 +154,28 @@ def test_remover_participante_remove_inscricoes_associadas(tmp_path):
         "vagas_restantes": 4,
         "arrecadacao_total": 200.0,
     }
+
+
+def test_participante_controller_atualizar_inexistente_mesmo_email_e_listar_todos(
+    tmp_path,
+):
+    repo_participantes, _, _ = _repositorios(tmp_path)
+    controller = ParticipanteController(repo_participantes)
+
+    estudante = controller.criar(
+        {"tipo": "estudante", "nome": "Ana", "email": "ana@example.com", "ra": "123"}
+    )
+    profissional = controller.criar(
+        {"tipo": "profissional", "nome": "Bia", "email": "bia@example.com"}
+    )
+
+    assert controller.listar() == [estudante, profissional]
+
+    atualizado = controller.atualizar(
+        estudante["id"], {"nome": "Ana Paula", "email": "ANA@example.com"}
+    )
+    assert atualizado["nome"] == "Ana Paula"
+    assert atualizado["email"] == "ANA@example.com"
+
+    with pytest.raises(NaoEncontradoError):
+        controller.atualizar(999, {"nome": "Fantasma"})
